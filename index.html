@@ -17,6 +17,7 @@
       --blanco: #FFFFFF;              /* Texto de Contraste */
       --ambar: #E5A93B;               /* Alertas y Advertencias */
       --rojo: #D9534F;
+      --verde: #2ECC71;
       --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       --radius-sm: 6px;
       --radius-md: 12px;
@@ -93,8 +94,8 @@
     }
 
     .bt-status-icon.connected {
-      background-color: #2ECC71;
-      box-shadow: 0 0 10px #2ECC71;
+      background-color: var(--verde);
+      box-shadow: 0 0 10px var(--verde);
     }
 
     /* ==========================================================================
@@ -331,7 +332,7 @@
       padding: 10px;
       font-family: monospace;
       font-size: 0.8rem;
-      min-height: 52px;
+      min-height: 48px;
       max-height: 130px;
       overflow-y: auto;
       word-break: break-all;
@@ -558,11 +559,14 @@
 
     <!-- TAB 4: OPCIONES ESPECIALES -->
     <section class="tab-content" id="tab-4">
-      <!-- Bloque: Configuración -->
+      
+      <!-- 1° BLOQUE: CONFIGURACIÓN -->
       <div class="card">
         <h2>Configuración</h2>
+        
+        <!-- 1.1 Calendario -->
         <div class="input-group">
-          <label>Configurar Fecha / Hora con segundos (6 Bytes):</label>
+          <label>Configurar Fecha / Hora:</label>
           <input type="datetime-local" step="1" class="input-control" id="input-datetime" />
         </div>
         <div class="btn-group">
@@ -573,17 +577,31 @@
 
         <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:4px 0;" />
 
+        <!-- 1.2 Impresora Térmica (Comando 0x3D) -->
         <div class="input-group">
-          <label>Encabezado principal (18 bytes):</label>
-          <input type="text" maxlength="18" class="input-control" id="input-ticket-l1" placeholder="Ej: ESTACION CENTRAL" />
+          <label>Gestión de Impresora Térmica:</label>
+        </div>
+        <button class="btn btn-secondary" id="btn-read-printer" style="width:100%;">Leer Estado de Impresora</button>
+        <div class="btn-group">
+          <button class="btn" id="btn-install-printer">Instalar</button>
+          <button class="btn btn-secondary" id="btn-uninstall-printer">Desinstalar</button>
+        </div>
+        <div class="data-display-box" id="disp-printer">Impresora: Estado no consultado</div>
+
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:4px 0;" />
+
+        <!-- 1.3 Configuración de Ticket (3 bloques de 16 Bytes = 48 Bytes) -->
+        <div class="input-group">
+          <label>Encabezado principal:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l1" placeholder="Max 16 caracteres" />
         </div>
         <div class="input-group">
-          <label>Encabezado secundario (18 bytes):</label>
-          <input type="text" maxlength="18" class="input-control" id="input-ticket-l2" placeholder="Ej: SURTIDOR 01" />
+          <label>Encabezado secundario:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l2" placeholder="Max 16 caracteres" />
         </div>
         <div class="input-group">
-          <label>Producto (16 bytes):</label>
-          <input type="text" maxlength="16" class="input-control" id="input-ticket-l3" placeholder="Ej: GASOIL GRADO 3" />
+          <label>Producto:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l3" placeholder="Max 16 caracteres" />
         </div>
         <div class="btn-group">
           <button class="btn btn-secondary" id="btn-read-ticket">Leer Ticket</button>
@@ -596,16 +614,7 @@
         </div>
       </div>
 
-      <!-- Bloque: Base de Datos -->
-      <div class="card">
-        <h2>Base de Datos</h2>
-        <button class="btn btn-secondary" id="btn-read-sys-mem">Leer memoria de sistema</button>
-        <div class="data-display-box" id="disp-sys-mem">Memoria Sistema (64 Bytes): Sin datos</div>
-        <button class="btn btn-warning" id="btn-erase-sys-mem">Borrar memoria de sistema</button>
-        <button class="btn btn-danger" id="btn-erase-data-mem">Borrar memoria de datos</button>
-      </div>
-
-      <!-- Bloque: Información -->
+      <!-- 2° BLOQUE: INFORMACIÓN -->
       <div class="card">
         <h2>Información</h2>
         <div class="btn-group">
@@ -615,6 +624,16 @@
         <button class="btn btn-secondary" id="btn-read-count-disp">Leer cantidad de despachos</button>
         <div class="data-display-box" id="disp-info">Info de despacho: Sin datos</div>
       </div>
+
+      <!-- 3° BLOQUE: BASE DE DATOS -->
+      <div class="card">
+        <h2>Base de Datos</h2>
+        <button class="btn btn-secondary" id="btn-read-sys-mem">Leer memoria de sistema</button>
+        <div class="data-display-box" id="disp-sys-mem">Memoria Sistema (64 Bytes): Sin datos</div>
+        <button class="btn btn-warning" id="btn-erase-sys-mem">Borrar memoria de sistema</button>
+        <button class="btn btn-danger" id="btn-erase-data-mem">Borrar memoria de datos</button>
+      </div>
+
     </section>
 
     <!-- TAB 5: MONITOR -->
@@ -657,7 +676,7 @@
 
   <!-- ==========================================================================
        MODAL EMERGENTE
-       ========================================================================= -->
+       ========================================================================== -->
   <div class="modal-backdrop" id="modal-container">
     <div class="modal-box">
       <h3 class="modal-title" id="modal-title">Título</h3>
@@ -678,7 +697,7 @@
       // ==========================================================================
       // CONFIGURACIÓN GLOBAL & CONSTANTE DE VERSIÓN
       // ==========================================================================
-      const APP_VERSION = 'v1.0.2';
+      const APP_VERSION = 'v1.0.4';
 
       // UUIDs HM-10 Estándar
       const HM10_SERVICE_UUID = '0000ffe0-0000-1000-8000-00805f9b34fb';
@@ -693,9 +712,11 @@
         records: [],
         connectStartTime: 0,
         isSimulated: false,
+        simulatedPrinterInstalled: true, // Estado para el simulador
 
         // Control de tramas activas y buffers
         activeCmd: null,
+        activeSubCmd: null, // Subcomando de 0x3D: 0x01 (Instalar), 0x00 (Desinstalar), 0x03 (Leer Estado)
         streamBuffer: [],
         downloadStartTime: 0,
         downloadBytesTotal: 0,
@@ -724,6 +745,10 @@
         btnReadRtc: document.getElementById('btn-read-rtc'),
         btnWriteRtc: document.getElementById('btn-write-rtc'),
         dispCalendar: document.getElementById('disp-calendar'),
+        btnReadPrinter: document.getElementById('btn-read-printer'),
+        btnInstallPrinter: document.getElementById('btn-install-printer'),
+        btnUninstallPrinter: document.getElementById('btn-uninstall-printer'),
+        dispPrinter: document.getElementById('disp-printer'),
         inputTicketL1: document.getElementById('input-ticket-l1'),
         inputTicketL2: document.getElementById('input-ticket-l2'),
         inputTicketL3: document.getElementById('input-ticket-l3'),
@@ -911,7 +936,6 @@
             triggerSimulator();
           }
         } catch (err) {
-          // Si el usuario cancela la ventana de sincronización o no hay hardware, activa simulador
           console.warn('Cancelación en ventana o error en BLE. Iniciando simulador:', err);
           triggerSimulator();
         }
@@ -970,6 +994,7 @@
           window._hm10Char = null;
           state.isSimulated = false;
           state.activeCmd = null;
+          state.activeSubCmd = null;
         }
       }
 
@@ -986,6 +1011,7 @@
         }
 
         state.activeCmd = paramByte;
+        state.activeSubCmd = dataBytes.length > 0 ? dataBytes[0] : null;
         state.streamBuffer = [];
         clearTimeout(state.streamTimer);
 
@@ -1074,7 +1100,7 @@
           return;
         }
 
-        // CASO 2: Lectura de ticket (0x3B - 52 Bytes)
+        // CASO 2: Lectura de ticket (0x3B - 48 Bytes totales: 16B + 16B + 16B)
         if (state.activeCmd === 0x3B) {
           let dataPayload = byteArray;
           if (state.streamBuffer.length === 0 && byteArray[0] === 0x3B) {
@@ -1087,8 +1113,8 @@
 
           clearTimeout(state.streamTimer);
 
-          if (state.streamBuffer.length >= 52) {
-            finishTicketRead(new Uint8Array(state.streamBuffer.slice(0, 52)));
+          if (state.streamBuffer.length >= 48) {
+            finishTicketRead(new Uint8Array(state.streamBuffer.slice(0, 48)));
             state.activeCmd = null;
           } else {
             state.streamTimer = setTimeout(() => {
@@ -1115,13 +1141,11 @@
           clearTimeout(state.streamTimer);
 
           if (state.streamBuffer.length >= 64) {
-            dom.dispSysMem.textContent = bytesToHex(state.streamBuffer.slice(0, 64));
-            showModal('MEMORIA DE SISTEMA', 'Lectura de memoria de sector de sistema completada exitosamente.');
+            processSysMemRead(state.streamBuffer.slice(0, 64));
             state.activeCmd = null;
           } else {
             state.streamTimer = setTimeout(() => {
-              dom.dispSysMem.textContent = bytesToHex(state.streamBuffer);
-              showModal('MEMORIA DE SISTEMA', 'Lectura de memoria de sector de sistema completada exitosamente.');
+              processSysMemRead(state.streamBuffer);
               state.activeCmd = null;
             }, 600);
           }
@@ -1137,6 +1161,56 @@
         }
 
         switch (cmd) {
+          // GESTIÓN DE IMPRESORA (0x3D)
+          case 0x3D: {
+            const respCode = payload.length > 0 ? payload[0] : 0xFF;
+            
+            // Si la solicitud fue LEER ESTADO (0x03): Pop-up puramente informativo sobre estado y puerto
+            if (state.activeSubCmd === 0x03) {
+              if (respCode === 0x01) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora conectada y operativa.<br/>Puerto serie en comunicación activa.');
+                dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Conectada y operativa (Puerto serie)</span>';
+              } else if (respCode === 0x02) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora no detectada o apagada.<br/>Puerto serie sin respuesta.');
+                dom.dispPrinter.innerHTML = '<span style="color:#FF5252;">No detectada / Apagada (Puerto serie)</span>';
+              } else if (respCode === 0x00) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora desinstalada.<br/>Puerto serie libre.');
+                dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+              } else {
+                showModal('ESTADO DE IMPRESORA', `Estado: Código recibido 0x${respCode.toString(16).padStart(2, '0').toUpperCase()} en puerto serie.`);
+              }
+            } 
+            // Si la solicitud fue INSTALAR (0x01)
+            else if (state.activeSubCmd === 0x01) {
+              if (respCode === 0x01) {
+                showModal('INSTALAR IMPRESORA', 'Éxito: Impresora instalada y operativa.');
+                dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Instalada y operativa (Puerto serie)</span>';
+              } else if (respCode === 0x02) {
+                showModal('ERROR DE INSTALACIÓN', 'Error: Impresora no detectada (no se instala).<br/>Verifique conexión física o alimentación.');
+                dom.dispPrinter.innerHTML = '<span style="color:#FF5252;">No detectada / Apagada</span>';
+              } else {
+                showModal('INSTALAR IMPRESORA', `Respuesta: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+              }
+            } 
+            // Si la solicitud fue DESINSTALAR (0x00)
+            else if (state.activeSubCmd === 0x00) {
+              if (respCode === 0x00) {
+                showModal('DESINSTALAR IMPRESORA', 'Éxito: Impresora desinstalada y puerto serie liberado.');
+                dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+              } else {
+                showModal('DESINSTALAR IMPRESORA', `Respuesta: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+              }
+            } 
+            // Respuestas genéricas
+            else {
+              showModal('IMPRESORA', `Respuesta de puerto serie: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+            }
+
+            state.activeCmd = null;
+            state.activeSubCmd = null;
+            break;
+          }
+
           case 0x32:
             showModal('MEMORIA BORRADA', 'El sector de memoria de datos ha sido borrado exitosamente.');
             state.records = [];
@@ -1206,7 +1280,7 @@
             break;
 
           case 0x3C:
-            showModal('TICKET CONFIGURADO', 'Los datos del ticket han sido guardados en el microcontrolador.');
+            showModal('TICKET CONFIGURADO', 'Los datos del ticket (48 Bytes) han sido guardados en el microcontrolador.');
             state.activeCmd = null;
             break;
         }
@@ -1224,11 +1298,27 @@
         );
       }
 
-      function finishTicketRead(raw52Bytes) {
+      // Procesar e interpretar Sector de Sistema (64 Bytes)
+      function processSysMemRead(buf) {
+        dom.dispSysMem.textContent = bytesToHex(buf);
+        // Byte 60 (offset 12 + 48): Estado de la impresora instalado (0x01 = Instalada, 0x00 = Desinstalada)
+        if (buf.length >= 61) {
+          const printerByte = buf[60];
+          if (printerByte === 0x01) {
+            dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Instalada y operativa (EEPROM)</span>';
+          } else {
+            dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+          }
+        }
+        showModal('MEMORIA DE SISTEMA', 'Lectura de memoria de sector de sistema (64 Bytes) completada exitosamente.');
+      }
+
+      // Procesar 48 Bytes de Ticket en las 3 líneas de 16 Bytes
+      function finishTicketRead(raw48Bytes) {
         const decoder = new TextDecoder('ascii');
-        const b1 = raw52Bytes.slice(0, 18);
-        const b2 = raw52Bytes.slice(18, 36);
-        const b3 = raw52Bytes.slice(36, 52);
+        const b1 = raw48Bytes.slice(0, 16);
+        const b2 = raw48Bytes.slice(16, 32);
+        const b3 = raw48Bytes.slice(32, 48);
 
         const l1 = decoder.decode(b1).trim();
         const l2 = decoder.decode(b2).trim();
@@ -1239,7 +1329,7 @@
         dom.inputTicketL3.value = l3;
 
         dom.dispTicket.innerHTML = `${escapeHtml(l1)}<br/>${escapeHtml(l2)}<br/>${escapeHtml(l3)}`;
-        showModal('DATOS TICKET', `Lectura completada:<br/><strong>Encabezado principal:</strong> ${escapeHtml(l1)}<br/><strong>Encabezado secundario:</strong> ${escapeHtml(l2)}<br/><strong>Producto:</strong> ${escapeHtml(l3)}`);
+        showModal('DATOS TICKET', `Lectura completada (48 Bytes):<br/><strong>Encabezado principal:</strong> ${escapeHtml(l1)}<br/><strong>Encabezado secundario:</strong> ${escapeHtml(l2)}<br/><strong>Producto:</strong> ${escapeHtml(l3)}`);
       }
 
       function escapeHtml(str) {
@@ -1408,6 +1498,7 @@
       // ==========================================================================
       // TAB 4: OPCIONES ESPECIALES
       // ==========================================================================
+      // 1. Calendario
       dom.btnReadRtc.addEventListener('click', () => sendPacket(0x38));
 
       dom.btnWriteRtc.addEventListener('click', () => {
@@ -1427,23 +1518,46 @@
         sendPacket(0x39, [d, m, y, h, mi, s]);
       });
 
+      // 2. Impresora Térmica (Comando 0x3D)
+      // Consulta de estado: envía 0x3D 0x03
+      dom.btnReadPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x03]);
+      });
+
+      // Instalar impresora: envía 0x3D 0x01
+      dom.btnInstallPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x01]);
+      });
+
+      // Desinstalar impresora: envía 0x3D 0x00
+      dom.btnUninstallPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x00]);
+      });
+
+      // 3. Ticket (3 bloques de 16 Bytes = 48 Bytes)
       dom.btnReadTicket.addEventListener('click', () => sendPacket(0x3B));
 
       dom.btnWriteTicket.addEventListener('click', () => {
-        const l1 = (dom.inputTicketL1.value || '').padEnd(18, ' ').slice(0, 18);
-        const l2 = (dom.inputTicketL2.value || '').padEnd(18, ' ').slice(0, 18);
+        const l1 = (dom.inputTicketL1.value || '').padEnd(16, ' ').slice(0, 16);
+        const l2 = (dom.inputTicketL2.value || '').padEnd(16, ' ').slice(0, 16);
         const l3 = (dom.inputTicketL3.value || '').padEnd(16, ' ').slice(0, 16);
 
         const totalStr = l1 + l2 + l3;
-        const bytes = new Uint8Array(52);
-        for (let i = 0; i < 52; i++) {
+        const bytes = new Uint8Array(48);
+        for (let i = 0; i < 48; i++) {
           bytes[i] = totalStr.charCodeAt(i);
         }
 
         dom.dispTicket.innerHTML = `${escapeHtml(l1.trim())}<br/>${escapeHtml(l2.trim())}<br/>${escapeHtml(l3.trim())}`;
-        sendPacket(0x3C, Array.from(bytes));
+        sendPacket(0x3C, Array.from(bytes)); // Envía 48 Bytes
       });
 
+      // 4. Información
+      dom.btnReadLastDisp.addEventListener('click', () => sendPacket(0x34));
+      dom.btnReadCurrDisp.addEventListener('click', () => sendPacket(0x36));
+      dom.btnReadCountDisp.addEventListener('click', () => sendPacket(0x3A));
+
+      // 5. Base de Datos de Sistema (Abajo de todo)
       dom.btnReadSysMem.addEventListener('click', () => sendPacket(0x31));
 
       dom.btnEraseSysMem.addEventListener('click', () => {
@@ -1506,23 +1620,36 @@
         );
       });
 
-      dom.btnReadLastDisp.addEventListener('click', () => sendPacket(0x34));
-      dom.btnReadCurrDisp.addEventListener('click', () => sendPacket(0x36));
-      dom.btnReadCountDisp.addEventListener('click', () => sendPacket(0x3A));
-
       // ==========================================================================
       // SIMULADOR INTEGRADO
       // ==========================================================================
       function simulateMicroResponse(cmd, data) {
         setTimeout(() => {
           switch (cmd) {
+            // Comando 0x3D: Gestión de Impresora
+            case 0x3D: {
+              const req = (data && data.length > 0) ? data[0] : 0x03;
+              if (req === 0x01) {
+                state.simulatedPrinterInstalled = true;
+                handleIncomingChunk(new Uint8Array([0x3D, 0x01]));
+              } else if (req === 0x00) {
+                state.simulatedPrinterInstalled = false;
+                handleIncomingChunk(new Uint8Array([0x3D, 0x00]));
+              } else if (req === 0x03) {
+                // Consulta de Estado: responde según el estado actual simulado
+                const status = (state.simulatedPrinterInstalled !== false) ? 0x01 : 0x00;
+                handleIncomingChunk(new Uint8Array([0x3D, status]));
+              }
+              break;
+            }
+
             case 0x30: { 
               const validCount = 4;
               const fullBuffer = new Uint8Array(1 + (validCount * 10) + 10);
               fullBuffer[0] = 0x30;
               for (let i = 0; i < validCount; i++) {
                 const offset = 1 + (i * 10);
-                fullBuffer[offset]     = 24;      // Día
+                fullBuffer[offset]     = 28;      // Día
                 fullBuffer[offset + 1] = 9;       // Mes
                 fullBuffer[offset + 2] = 26;      // Año 2026
                 fullBuffer[offset + 3] = 14 + i;  // Hora
@@ -1549,9 +1676,22 @@
             }
 
             case 0x31: { 
+              // Nueva Estructura Página 0 EEPROM (64 Bytes):
+              // Magic(4B) + WriteAddr(4B) + Dispatches(4B) + TicketData(48B) + PrinterInstalled(1B) + Reserved(3B)
               const full = new Uint8Array(65);
               full[0] = 0x31;
-              for (let i = 1; i <= 64; i++) full[i] = (i * 7) % 256;
+              full[1] = 0x5A; full[2] = 0xA5; full[3] = 0x5A; full[4] = 0xA5; // Magic
+              full[5] = 0x00; full[6] = 0x00; full[7] = 0x10; full[8] = 0x00; // WriteAddr
+              full[9] = 0x00; full[10] = 0x00; full[11] = 0x01; full[12] = 0x4A; // Dispatches (330)
+              
+              const enc = new TextEncoder();
+              const ticketText = "ESTACION CENTRAL" + "SURTIDOR 04     " + "DIESEL PREMIUM  "; // 48B
+              const ticketBytes = enc.encode(ticketText);
+              full.set(ticketBytes, 13);
+
+              full[61] = state.simulatedPrinterInstalled ? 0x01 : 0x00; // PrinterInstalled
+              full[62] = 0x00; full[63] = 0x00; full[64] = 0x00; // Reserved
+
               const CHUNK = 20;
               for (let i = 0; i < full.length; i += CHUNK) {
                 const slice = full.slice(i, i + CHUNK);
@@ -1572,7 +1712,7 @@
             case 0x36: {
               const res = new Uint8Array(11);
               res[0] = cmd;
-              res[1] = 24; res[2] = 9; res[3] = 26;
+              res[1] = 28; res[2] = 9; res[3] = 26;
               res[4] = 16; res[5] = 40; res[6] = 25;
               const litros = cmd === 0x34 ? 745020 : 18550;
               res[7] = (litros >> 24) & 0xFF;
@@ -1589,7 +1729,7 @@
               break;
 
             case 0x38:
-              handleIncomingChunk(new Uint8Array([0x38, 24, 9, 26, 17, 30, 45]));
+              handleIncomingChunk(new Uint8Array([0x38, 28, 9, 26, 17, 30, 45]));
               break;
 
             case 0x39:
@@ -1601,9 +1741,10 @@
               break;
 
             case 0x3B: {
-              const l1 = "ESTACION CENTRAL  ";
-              const l2 = "SURTIDOR 04       ";
-              const l3 = "DIESEL PREMIUM  ";
+              // 48 Bytes de Ticket: 16B (L1) + 16B (L2) + 16B (L3)
+              const l1 = "ESTACION CENTRAL"; // 16 bytes
+              const l2 = "SURTIDOR 04     "; // 16 bytes
+              const l3 = "DIESEL PREMIUM  "; // 16 bytes
               const encoder = new TextEncoder();
               const fullBytes = new Uint8Array([0x3B, ...encoder.encode(l1 + l2 + l3)]);
               
