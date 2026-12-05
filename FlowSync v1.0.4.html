@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FlowSync</title>
+  <style>
+    /* ==========================================================================
+       TOKENS DE DISEÑO & VARIABLES CSS
+       ========================================================================== */
+    :root {
+      --bg-principal: #A9ABAE;        /* Gris Taupe Base */
+      --teal-zetus: #00A7A6;          /* Cabeceras y Botones Positivos */
+      --teal-dark: #008180;
+      --azul-petroleo: #1E2E38;       /* Contenedores, Tarjetas y Modales */
+      --azul-petroleo-light: #2A3F4D;
+      --blanco: #FFFFFF;              /* Texto de Contraste */
+      --ambar: #E5A93B;               /* Alertas y Advertencias */
+      --rojo: #D9534F;
+      --verde: #2ECC71;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-principal);
+      color: var(--blanco);
+      height: 100vh;
+      height: 100dvh; /* Dynamic Viewport: descuenta barras de navegación del móvil */
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       ENCABEZADO
+       ========================================================================== */
+    header {
+      background-color: var(--teal-zetus);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+    }
+
+    header .header-btn {
+      background: none;
+      border: none;
+      color: var(--blanco);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+
+    header .header-btn:active {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--blanco);
+    }
+
+    .bt-status-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    .bt-status-icon.connected {
+      background-color: var(--verde);
+      box-shadow: 0 0 10px var(--verde);
+    }
+
+    /* ==========================================================================
+       CONTENIDO PRINCIPAL & PANTALLAS (TABS)
+       ========================================================================== */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--azul-petroleo);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--blanco);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 8px;
+    }
+
+    /* ==========================================================================
+       BOTONES Y CONTROLES
+       ========================================================================== */
+    .btn {
+      background-color: var(--teal-zetus);
+      color: var(--blanco);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+      background-color: var(--teal-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--azul-petroleo-light);
+    }
+
+    .btn-warning {
+      background-color: var(--ambar);
+      color: #111;
+    }
+
+    .btn-danger {
+      background-color: var(--rojo);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-size: 0.78rem;
+      color: #DDD;
+    }
+
+    .input-control {
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      color: var(--blanco);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--teal-zetus);
+    }
+
+    /* ==========================================================================
+       TAB 1: CONEXIÓN
+       ========================================================================== */
+    .bt-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      gap: 16px;
+    }
+
+    .bt-ring-outer {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 4px solid var(--teal-zetus);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle, rgba(0, 167, 166, 0.2) 0%, rgba(30, 46, 56, 0) 70%);
+    }
+
+    .bt-ring-outer::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      border-top-color: var(--blanco);
+      animation: spin 3s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .bt-ring-inner {
+      width: 106px;
+      height: 106px;
+      background-color: var(--azul-petroleo-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bt-status-box {
+      background-color: rgba(0, 0, 0, 0.25);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .bt-status-box span {
+      font-weight: 700;
+      color: var(--teal-zetus);
+    }
+
+    /* ==========================================================================
+       TAB 2: BASE DE DATOS
+       ========================================================================== */
+    .data-table-wrapper {
+      max-height: 320px;
+      overflow-y: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: rgba(0, 0, 0, 0.45);
+      padding: 10px 8px;
+      position: sticky;
+      top: 0;
+      color: var(--teal-zetus);
+    }
+
+    td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    /* ==========================================================================
+       TAB 4: OPCIONES ESPECIALES (DISPLAYS PROPIOS)
+       ========================================================================== */
+    .data-display-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      min-height: 48px;
+      max-height: 130px;
+      overflow-y: auto;
+      word-break: break-all;
+      color: #4cd964;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       TAB 5: MONITOR
+       ========================================================================== */
+    .terminal {
+      background-color: #0E161C;
+      color: #39FF14;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .log-row {
+      display: flex;
+      gap: 6px;
+      line-height: 1.3;
+    }
+
+    .log-row.tx { color: #00E5FF; }
+    .log-row.rx { color: #39FF14; }
+    .log-row.err { color: #FF5252; }
+    .log-time { color: #777; }
+
+    /* ==========================================================================
+       BARRA DE NAVEGACIÓN INFERIOR (CON PROTECCIÓN SAFE AREA)
+       ========================================================================== */
+    nav.bottom-nav {
+      background-color: var(--azul-petroleo);
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      display: flex;
+      border-top: 2px solid rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      box-sizing: border-box;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: #9B8D88;
+      cursor: pointer;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active {
+      color: var(--teal-zetus);
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       MODAL EMERGENTE
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--azul-petroleo);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--blanco);
+      letter-spacing: 0.5px;
+    }
+
+    .modal-body {
+      font-size: 0.85rem;
+      color: #DDD;
+      line-height: 1.4;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       ENCABEZADO
+       ========================================================================== -->
+  <header>
+    <button class="header-btn" id="btn-info" aria-label="Información">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+    </button>
+    <h1>FlowSync</h1>
+    <div class="bt-status-icon" id="header-bt-indicator">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="white">
+        <path d="M14.88 16.29L13 18.17V14.41l1.88 1.88M13 5.83l1.88 1.88L13 9.59V5.83M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       PANTALLAS (TABS)
+       ========================================================================== -->
+  <main>
+    <!-- TAB 1: CONEXIÓN -->
+    <section class="tab-content active" id="tab-1">
+      <div class="card">
+        <h2>Conexión Bluetooth</h2>
+        <div class="bt-hero">
+          <div class="bt-ring-outer">
+            <div class="bt-ring-inner">
+              <svg viewBox="0 0 24 24" width="56" height="56" fill="#00A7A6">
+                <path d="M14.88 16.29L13 18.17V14.41l1.88 1.88M13 5.83l1.88 1.88L13 9.59V5.83M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="bt-status-box">
+            <div>DISPOSITIVO: <span id="lbl-device">Desconocido</span></div>
+            <div>ESTADO: <span id="lbl-status">Desconectado</span></div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btn-connect">Conectar</button>
+          <button class="btn btn-secondary" id="btn-disconnect" disabled>Desconectar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BASE DE DATOS -->
+    <section class="tab-content" id="tab-2">
+      <div class="card">
+        <h2>Base de Datos</h2>
+        <div class="btn-group">
+          <button class="btn" id="btn-download-mem">Descargar</button>
+          <button class="btn btn-secondary" id="btn-export-csv" disabled>Exportar CSV</button>
+        </div>
+        <div class="data-table-wrapper">
+          <table id="tbl-data">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Litros</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align:center; opacity:0.6;">Sin registros descargados</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TICKET -->
+    <section class="tab-content" id="tab-3">
+      <div class="card">
+        <h2>Comprobante</h2>
+        <button class="btn" id="btn-print-last">Imprimir despacho finalizado</button>
+        <button class="btn btn-secondary" id="btn-print-current">Imprimir despacho actual</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: OPCIONES ESPECIALES -->
+    <section class="tab-content" id="tab-4">
+      
+      <!-- 1° BLOQUE: CONFIGURACIÓN -->
+      <div class="card">
+        <h2>Configuración</h2>
+        
+        <!-- 1.1 Calendario -->
+        <div class="input-group">
+          <label>Configurar Fecha / Hora:</label>
+          <input type="datetime-local" step="1" class="input-control" id="input-datetime" />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btn-read-rtc">Leer Calendario</button>
+          <button class="btn" id="btn-write-rtc">Configurar</button>
+        </div>
+        <div class="data-display-box" id="disp-calendar">Calendario: Esperando lectura...</div>
+
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:4px 0;" />
+
+        <!-- 1.2 Impresora Térmica (Comando 0x3D) -->
+        <div class="input-group">
+          <label>Gestión de Impresora Térmica:</label>
+        </div>
+        <button class="btn btn-secondary" id="btn-read-printer" style="width:100%;">Leer Estado de Impresora</button>
+        <div class="btn-group">
+          <button class="btn" id="btn-install-printer">Instalar</button>
+          <button class="btn btn-secondary" id="btn-uninstall-printer">Desinstalar</button>
+        </div>
+        <div class="data-display-box" id="disp-printer">Impresora: Estado no consultado</div>
+
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:4px 0;" />
+
+        <!-- 1.3 Configuración de Ticket (3 bloques de 16 Bytes = 48 Bytes) -->
+        <div class="input-group">
+          <label>Encabezado principal:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l1" placeholder="Max 16 caracteres" />
+        </div>
+        <div class="input-group">
+          <label>Encabezado secundario:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l2" placeholder="Max 16 caracteres" />
+        </div>
+        <div class="input-group">
+          <label>Producto:</label>
+          <input type="text" maxlength="16" class="input-control" id="input-ticket-l3" placeholder="Max 16 caracteres" />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btn-read-ticket">Leer Ticket</button>
+          <button class="btn" id="btn-write-ticket">Configurar</button>
+        </div>
+        <div class="data-display-box" id="disp-ticket">
+          Esperando lectura...<br/>
+          Esperando lectura...<br/>
+          Esperando lectura...
+        </div>
+      </div>
+
+      <!-- 2° BLOQUE: INFORMACIÓN -->
+      <div class="card">
+        <h2>Información</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btn-read-last-disp">Leer despacho finalizado</button>
+          <button class="btn btn-secondary" id="btn-read-curr-disp">Leer despacho actual</button>
+        </div>
+        <button class="btn btn-secondary" id="btn-read-count-disp">Leer cantidad de despachos</button>
+        <div class="data-display-box" id="disp-info">Info de despacho: Sin datos</div>
+      </div>
+
+      <!-- 3° BLOQUE: BASE DE DATOS -->
+      <div class="card">
+        <h2>Base de Datos</h2>
+        <button class="btn btn-secondary" id="btn-read-sys-mem">Leer memoria de sistema</button>
+        <div class="data-display-box" id="disp-sys-mem">Memoria Sistema (64 Bytes): Sin datos</div>
+        <button class="btn btn-warning" id="btn-erase-sys-mem">Borrar memoria de sistema</button>
+        <button class="btn btn-danger" id="btn-erase-data-mem">Borrar memoria de datos</button>
+      </div>
+
+    </section>
+
+    <!-- TAB 5: MONITOR -->
+    <section class="tab-content" id="tab-5">
+      <div class="card" style="padding-bottom: 8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Monitor Hexadecimal</h2>
+          <button class="btn btn-secondary" id="btn-clear-monitor" style="padding:4px 8px; font-size:0.75rem;">Limpiar</button>
+        </div>
+        <div class="terminal" id="terminal-screen"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       BARRA DE NAVEGACIÓN INFERIOR
+       ========================================================================== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="tab-1">
+      <svg viewBox="0 0 24 24"><path d="M14.88 16.29L13 18.17V14.41l1.88 1.88M13 5.83l1.88 1.88L13 9.59V5.83M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/></svg>
+      Conexión
+    </button>
+    <button class="nav-item" data-tab="tab-2">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 4.24 2 7v10c0 2.76 4.48 5 10 5s10-2.24 10-5V7c0-2.76-4.48-5-10-5zm0 2c4.42 0 8 1.79 8 3s-3.58 3-8 3-8-1.79-8-3 3.58-3 8-3zm0 16c-4.42 0-8-1.79-8-3v-2.35c1.99 1.45 5.09 2.35 8 2.35s6.01-.9 8-2.35V17c0 1.21-3.58 3-8 3zm0-5c-4.42 0-8-1.79-8-3v-2.35c1.99 1.45 5.09 2.35 8 2.35s6.01-.9 8-2.35V12c0 1.21-3.58 3-8 3z"/></svg>
+      Base Datos
+    </button>
+    <button class="nav-item" data-tab="tab-3">
+      <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+      Ticket
+    </button>
+    <button class="nav-item" data-tab="tab-4">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      Opciones
+    </button>
+    <button class="nav-item" data-tab="tab-5">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/></svg>
+      Monitor
+    </button>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL EMERGENTE
+       ========================================================================== -->
+  <div class="modal-backdrop" id="modal-container">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modal-title">Título</h3>
+      <div class="modal-body" id="modal-body">Mensaje</div>
+      <div class="modal-footer" id="modal-footer">
+        <button class="btn" id="modal-btn-accept">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LÓGICA JAVASCRIPT
+       ========================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================================================
+      // CONFIGURACIÓN GLOBAL & CONSTANTE DE VERSIÓN
+      // ==========================================================================
+      const APP_VERSION = 'v1.0.4';
+
+      // UUIDs HM-10 Estándar
+      const HM10_SERVICE_UUID = '0000ffe0-0000-1000-8000-00805f9b34fb';
+      const HM10_CHAR_UUID    = '0000ffe1-0000-1000-8000-00805f9b34fb';
+
+      // Estado Global
+      const state = {
+        connected: false,
+        deviceId: null,
+        deviceName: 'Desconocido',
+        deviceInstance: null,
+        records: [],
+        connectStartTime: 0,
+        isSimulated: false,
+        simulatedPrinterInstalled: true, // Estado para el simulador
+
+        // Control de tramas activas y buffers
+        activeCmd: null,
+        activeSubCmd: null, // Subcomando de 0x3D: 0x01 (Instalar), 0x00 (Desinstalar), 0x03 (Leer Estado)
+        streamBuffer: [],
+        downloadStartTime: 0,
+        downloadBytesTotal: 0,
+        downloadStopped: false,
+        streamTimer: null
+      };
+
+      // Referencias al DOM
+      const dom = {
+        tabs: document.querySelectorAll('.nav-item'),
+        contents: document.querySelectorAll('.tab-content'),
+        headerBt: document.getElementById('header-bt-indicator'),
+        lblDevice: document.getElementById('lbl-device'),
+        lblStatus: document.getElementById('lbl-status'),
+        btnConnect: document.getElementById('btn-connect'),
+        btnDisconnect: document.getElementById('btn-disconnect'),
+        btnInfo: document.getElementById('btn-info'),
+        terminal: document.getElementById('terminal-screen'),
+        btnClearMonitor: document.getElementById('btn-clear-monitor'),
+        btnDownloadMem: document.getElementById('btn-download-mem'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        tblBody: document.querySelector('#tbl-data tbody'),
+        btnPrintLast: document.getElementById('btn-print-last'),
+        btnPrintCurr: document.getElementById('btn-print-current'),
+        inputDatetime: document.getElementById('input-datetime'),
+        btnReadRtc: document.getElementById('btn-read-rtc'),
+        btnWriteRtc: document.getElementById('btn-write-rtc'),
+        dispCalendar: document.getElementById('disp-calendar'),
+        btnReadPrinter: document.getElementById('btn-read-printer'),
+        btnInstallPrinter: document.getElementById('btn-install-printer'),
+        btnUninstallPrinter: document.getElementById('btn-uninstall-printer'),
+        dispPrinter: document.getElementById('disp-printer'),
+        inputTicketL1: document.getElementById('input-ticket-l1'),
+        inputTicketL2: document.getElementById('input-ticket-l2'),
+        inputTicketL3: document.getElementById('input-ticket-l3'),
+        btnReadTicket: document.getElementById('btn-read-ticket'),
+        btnWriteTicket: document.getElementById('btn-write-ticket'),
+        dispTicket: document.getElementById('disp-ticket'),
+        btnReadSysMem: document.getElementById('btn-read-sys-mem'),
+        dispSysMem: document.getElementById('disp-sys-mem'),
+        btnEraseSysMem: document.getElementById('btn-erase-sys-mem'),
+        btnEraseDataMem: document.getElementById('btn-erase-data-mem'),
+        btnReadLastDisp: document.getElementById('btn-read-last-disp'),
+        btnReadCurrDisp: document.getElementById('btn-read-curr-disp'),
+        btnReadCountDisp: document.getElementById('btn-read-count-disp'),
+        dispInfo: document.getElementById('disp-info'),
+        modal: document.getElementById('modal-container'),
+        modalTitle: document.getElementById('modal-title'),
+        modalBody: document.getElementById('modal-body'),
+        modalFooter: document.getElementById('modal-footer')
+      };
+
+      // Inicializar datetime-local con segundos
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      dom.inputDatetime.value = now.toISOString().slice(0, 19);
+
+      // ==========================================================================
+      // SISTEMA DE NAVEGACIÓN
+      // ==========================================================================
+      dom.tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dom.tabs.forEach(b => b.classList.remove('active'));
+          dom.contents.forEach(c => c.classList.remove('active'));
+
+          btn.classList.add('active');
+          const target = btn.getAttribute('data-tab');
+          document.getElementById(target).classList.add('active');
+        });
+      });
+
+      // ==========================================================================
+      // VENTANAS EMERGENTES (MODALES)
+      // ==========================================================================
+      function showModal(title, message, buttons = null) {
+        dom.modalTitle.textContent = title;
+        dom.modalBody.innerHTML = message;
+        dom.modalFooter.innerHTML = '';
+
+        if (!buttons) {
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = 'ACEPTAR';
+          btn.onclick = hideModal;
+          dom.modalFooter.appendChild(btn);
+        } else {
+          buttons.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = b.className || 'btn';
+            btn.textContent = b.text;
+            btn.onclick = () => {
+              hideModal();
+              if (b.action) b.action();
+            };
+            dom.modalFooter.appendChild(btn);
+          });
+        }
+        dom.modal.classList.add('active');
+      }
+
+      function hideModal() {
+        dom.modal.classList.remove('active');
+      }
+
+      dom.btnInfo.addEventListener('click', () => {
+        showModal(
+          'Información FlowSync',
+          `<strong>FlowSync</strong><br/>
+           Versión: ${APP_VERSION}<br/>
+           Desarrollador: Zetus<br/>
+           Contacto: <a href="mailto:consultas@zetus.com.ar" style="color:var(--teal-zetus);">consultas@zetus.com.ar</a><br/><br/>
+           <em>Herramienta diseñada para configurar y sincronizar datos con caudalímetros con salida de datos.</em>`
+        );
+      });
+
+      // ==========================================================================
+      // MONITOR HEXADECIMAL
+      // ==========================================================================
+      function bytesToHex(bytes) {
+        return Array.from(bytes)
+          .map(b => '0x' + b.toString(16).padStart(2, '0').toUpperCase())
+          .join(' ');
+      }
+
+      function logMonitor(type, dataBytes) {
+        const row = document.createElement('div');
+        row.className = `log-row ${type.toLowerCase()}`;
+        const time = new Date().toTimeString().split(' ')[0];
+        const hexStr = bytesToHex(dataBytes);
+        row.innerHTML = `<span class="log-time">[${time}]</span> <strong>${type}:</strong> ${hexStr}`;
+        dom.terminal.appendChild(row);
+        dom.terminal.scrollTop = dom.terminal.scrollHeight;
+      }
+
+      dom.btnClearMonitor.addEventListener('click', () => {
+        dom.terminal.innerHTML = '';
+      });
+
+      // ==========================================================================
+      // DETECCIÓN DE DATOS VACÍOS EN MEMORIA
+      // ==========================================================================
+      function isRecordEmpty(b10) {
+        const allFF = b10.every(x => x === 0xFF);
+        const all00 = b10.every(x => x === 0x00);
+        if (allFF || all00) return true;
+
+        const dd = b10[0];
+        const mm = b10[1];
+        if (dd === 0 || dd === 0xFF || dd > 31) return true;
+        if (mm === 0 || mm === 0xFF || mm > 12) return true;
+
+        return false;
+      }
+
+      // ==========================================================================
+      // CONECTIVIDAD BLE (CAPACITOR + BLUEFY / WEBBLE / CHROME + SIMULADOR)
+      // ==========================================================================
+      async function connectBLE() {
+        state.connectStartTime = performance.now();
+        state.isSimulated = false;
+
+        try {
+          // 1. Entorno Nativo Capacitor
+          if (window.Capacitor?.Plugins?.BleClient) {
+            const Ble = window.Capacitor.Plugins.BleClient;
+            await Ble.initialize();
+            const dev = await Ble.requestDevice({ services: [HM10_SERVICE_UUID] });
+            await Ble.connect({ deviceId: dev.deviceId });
+            state.deviceId = dev.deviceId;
+            state.deviceName = dev.name || 'Caudalímetro';
+
+            await Ble.startNotifications(
+              { deviceId: state.deviceId, service: HM10_SERVICE_UUID, characteristic: HM10_CHAR_UUID },
+              (data) => {
+                const raw = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+                handleIncomingChunk(raw);
+              }
+            );
+
+            setConnectedState(true);
+            const elapsed = ((performance.now() - state.connectStartTime) / 1000).toFixed(1);
+            showModal('CONEXIÓN EXITOSA', `Dispositivo enlazado correctamente.<br/>Tiempo: ${elapsed}s`);
+          } 
+          // 2. Entorno Web Bluetooth: BLUEFY (iOS) / WebBLE / Chrome
+          else if (navigator.bluetooth) {
+            const device = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: [HM10_SERVICE_UUID]
+            });
+
+            state.deviceInstance = device;
+            state.deviceName = device.name || 'Caudalímetro';
+
+            device.addEventListener('gattserverdisconnected', () => {
+              setConnectedState(false);
+              showModal('DESCONECTADO', 'Se perdió el enlace Bluetooth con el caudalímetro.');
+            });
+
+            const server = await device.gatt.connect();
+            const service = await server.getPrimaryService(HM10_SERVICE_UUID);
+            window._hm10Char = await service.getCharacteristic(HM10_CHAR_UUID);
+
+            // Listener antes de startNotifications (requisito clave en iOS Bluefy)
+            window._hm10Char.addEventListener('characteristicvaluechanged', (event) => {
+              const dv = event.target.value;
+              if (!dv || dv.byteLength === 0) return;
+              const chunk = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+              handleIncomingChunk(chunk);
+            });
+
+            await window._hm10Char.startNotifications();
+
+            setConnectedState(true);
+            const elapsed = ((performance.now() - state.connectStartTime) / 1000).toFixed(1);
+            showModal('CONEXIÓN EXITOSA', `Dispositivo enlazado correctamente.<br/>Tiempo: ${elapsed}s`);
+          } else {
+            triggerSimulator();
+          }
+        } catch (err) {
+          console.warn('Cancelación en ventana o error en BLE. Iniciando simulador:', err);
+          triggerSimulator();
+        }
+      }
+
+      function triggerSimulator() {
+        state.isSimulated = true;
+        setTimeout(() => {
+          state.deviceName = 'Caudalímetro (Simulador)';
+          setConnectedState(true);
+          const elapsed = ((performance.now() - state.connectStartTime) / 1000).toFixed(1);
+          showModal('CONEXIÓN EXITOSA', `Dispositivo enlazado correctamente.<br/>Tiempo: ${elapsed}s`);
+        }, 600);
+      }
+
+      async function disconnectBLE() {
+        const start = performance.now();
+        try {
+          if (window.Capacitor?.Plugins?.BleClient && state.deviceId) {
+            await window.Capacitor.Plugins.BleClient.stopNotifications({
+              deviceId: state.deviceId,
+              service: HM10_SERVICE_UUID,
+              characteristic: HM10_CHAR_UUID
+            });
+            await window.Capacitor.Plugins.BleClient.disconnect({ deviceId: state.deviceId });
+          } else if (state.deviceInstance && state.deviceInstance.gatt.connected) {
+            await state.deviceInstance.gatt.disconnect();
+          }
+        } catch (e) {
+          console.warn(e);
+        } finally {
+          setConnectedState(false);
+          const elapsed = ((performance.now() - start) / 1000).toFixed(1);
+          showModal('DESCONEXIÓN', `Dispositivo desconectado correctamente.<br/>Tiempo: ${elapsed}s`);
+        }
+      }
+
+      function setConnectedState(isConnected) {
+        state.connected = isConnected;
+        if (isConnected) {
+          dom.lblStatus.textContent = 'Conectado';
+          dom.lblStatus.style.color = '#2ECC71';
+          dom.lblDevice.textContent = state.deviceName;
+          dom.headerBt.classList.add('connected');
+          dom.btnConnect.disabled = true;
+          dom.btnDisconnect.disabled = false;
+        } else {
+          dom.lblStatus.textContent = 'Desconectado';
+          dom.lblStatus.style.color = 'var(--blanco)';
+          dom.lblDevice.textContent = 'Desconocido';
+          dom.headerBt.classList.remove('connected');
+          dom.btnConnect.disabled = false;
+          dom.btnDisconnect.disabled = true;
+          state.deviceId = null;
+          state.deviceInstance = null;
+          window._hm10Char = null;
+          state.isSimulated = false;
+          state.activeCmd = null;
+          state.activeSubCmd = null;
+        }
+      }
+
+      dom.btnConnect.addEventListener('click', connectBLE);
+      dom.btnDisconnect.addEventListener('click', disconnectBLE);
+
+      // ==========================================================================
+      // TRANSMISIÓN & STREAMING
+      // ==========================================================================
+      async function sendPacket(paramByte, dataBytes = []) {
+        if (!state.connected) {
+          showModal('NO CONECTADO', 'Por favor conecte el dispositivo Bluetooth primero.');
+          return false;
+        }
+
+        state.activeCmd = paramByte;
+        state.activeSubCmd = dataBytes.length > 0 ? dataBytes[0] : null;
+        state.streamBuffer = [];
+        clearTimeout(state.streamTimer);
+
+        if (paramByte === 0x30) {
+          state.records = [];
+          state.downloadBytesTotal = 0;
+          state.downloadStopped = false;
+          state.downloadStartTime = performance.now();
+          renderTable();
+        }
+
+        const packet = new Uint8Array([paramByte, ...dataBytes]);
+        logMonitor('Tx', packet);
+
+        try {
+          if (window.Capacitor?.Plugins?.BleClient && state.deviceId) {
+            await window.Capacitor.Plugins.BleClient.write({
+              deviceId: state.deviceId,
+              service: HM10_SERVICE_UUID,
+              characteristic: HM10_CHAR_UUID,
+              value: new DataView(packet.buffer)
+            });
+          } else if (window._hm10Char) {
+            const CHUNK_SIZE = 20;
+            for (let i = 0; i < packet.length; i += CHUNK_SIZE) {
+              const chunk = packet.slice(i, i + CHUNK_SIZE);
+              if (window._hm10Char.writeValue) {
+                await window._hm10Char.writeValue(chunk);
+              } else {
+                await window._hm10Char.writeValueWithoutResponse(chunk);
+              }
+              if (packet.length > CHUNK_SIZE) {
+                await new Promise(res => setTimeout(res, 35));
+              }
+            }
+          } else {
+            simulateMicroResponse(paramByte, dataBytes);
+          }
+          return true;
+        } catch (err) {
+          console.error(err);
+          logMonitor('ERR', new Uint8Array([paramByte]));
+          showModal('ERROR TX', `Fallo al enviar comando: ${err.message || err}`);
+          return false;
+        }
+      }
+
+      function handleIncomingChunk(byteArray) {
+        logMonitor('Rx', byteArray);
+        if (byteArray.length === 0) return;
+
+        // CASO 1: Descarga de memoria de datos (0x30)
+        if (state.activeCmd === 0x30) {
+          if (state.downloadStopped) return;
+
+          let dataPayload = byteArray;
+          if (state.downloadBytesTotal === 0 && byteArray[0] === 0x30) {
+            dataPayload = byteArray.slice(1);
+          }
+
+          for (let i = 0; i < dataPayload.length; i++) {
+            state.streamBuffer.push(dataPayload[i]);
+            state.downloadBytesTotal++;
+          }
+
+          while (state.streamBuffer.length >= 10) {
+            const block10 = state.streamBuffer.splice(0, 10);
+            if (isRecordEmpty(block10)) {
+              state.downloadStopped = true;
+              state.streamBuffer = [];
+              clearTimeout(state.streamTimer);
+              concludeDownload();
+              return;
+            }
+
+            const rec = parseRecord(block10, state.records.length + 1);
+            state.records.push(rec);
+          }
+
+          renderTable();
+
+          clearTimeout(state.streamTimer);
+          state.streamTimer = setTimeout(() => {
+            concludeDownload();
+          }, 600);
+          return;
+        }
+
+        // CASO 2: Lectura de ticket (0x3B - 48 Bytes totales: 16B + 16B + 16B)
+        if (state.activeCmd === 0x3B) {
+          let dataPayload = byteArray;
+          if (state.streamBuffer.length === 0 && byteArray[0] === 0x3B) {
+            dataPayload = byteArray.slice(1);
+          }
+
+          for (let i = 0; i < dataPayload.length; i++) {
+            state.streamBuffer.push(dataPayload[i]);
+          }
+
+          clearTimeout(state.streamTimer);
+
+          if (state.streamBuffer.length >= 48) {
+            finishTicketRead(new Uint8Array(state.streamBuffer.slice(0, 48)));
+            state.activeCmd = null;
+          } else {
+            state.streamTimer = setTimeout(() => {
+              if (state.streamBuffer.length > 0) {
+                finishTicketRead(new Uint8Array(state.streamBuffer));
+                state.activeCmd = null;
+              }
+            }, 600);
+          }
+          return;
+        }
+
+        // CASO 3: Lectura de memoria de sistema (0x31 - 64 Bytes)
+        if (state.activeCmd === 0x31) {
+          let dataPayload = byteArray;
+          if (state.streamBuffer.length === 0 && byteArray[0] === 0x31) {
+            dataPayload = byteArray.slice(1);
+          }
+
+          for (let i = 0; i < dataPayload.length; i++) {
+            state.streamBuffer.push(dataPayload[i]);
+          }
+
+          clearTimeout(state.streamTimer);
+
+          if (state.streamBuffer.length >= 64) {
+            processSysMemRead(state.streamBuffer.slice(0, 64));
+            state.activeCmd = null;
+          } else {
+            state.streamTimer = setTimeout(() => {
+              processSysMemRead(state.streamBuffer);
+              state.activeCmd = null;
+            }, 600);
+          }
+          return;
+        }
+
+        // CASO 4: Comandos directos (Filtro por state.activeCmd)
+        const cmd = byteArray[0];
+        const payload = byteArray.slice(1);
+
+        if (state.activeCmd !== cmd) {
+          return; // Descarta caracteres espurios
+        }
+
+        switch (cmd) {
+          // GESTIÓN DE IMPRESORA (0x3D)
+          case 0x3D: {
+            const respCode = payload.length > 0 ? payload[0] : 0xFF;
+            
+            // Si la solicitud fue LEER ESTADO (0x03): Pop-up puramente informativo sobre estado y puerto
+            if (state.activeSubCmd === 0x03) {
+              if (respCode === 0x01) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora conectada y operativa.<br/>Puerto serie en comunicación activa.');
+                dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Conectada y operativa (Puerto serie)</span>';
+              } else if (respCode === 0x02) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora no detectada o apagada.<br/>Puerto serie sin respuesta.');
+                dom.dispPrinter.innerHTML = '<span style="color:#FF5252;">No detectada / Apagada (Puerto serie)</span>';
+              } else if (respCode === 0x00) {
+                showModal('ESTADO DE IMPRESORA', 'Estado: Impresora desinstalada.<br/>Puerto serie libre.');
+                dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+              } else {
+                showModal('ESTADO DE IMPRESORA', `Estado: Código recibido 0x${respCode.toString(16).padStart(2, '0').toUpperCase()} en puerto serie.`);
+              }
+            } 
+            // Si la solicitud fue INSTALAR (0x01)
+            else if (state.activeSubCmd === 0x01) {
+              if (respCode === 0x01) {
+                showModal('INSTALAR IMPRESORA', 'Éxito: Impresora instalada y operativa.');
+                dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Instalada y operativa (Puerto serie)</span>';
+              } else if (respCode === 0x02) {
+                showModal('ERROR DE INSTALACIÓN', 'Error: Impresora no detectada (no se instala).<br/>Verifique conexión física o alimentación.');
+                dom.dispPrinter.innerHTML = '<span style="color:#FF5252;">No detectada / Apagada</span>';
+              } else {
+                showModal('INSTALAR IMPRESORA', `Respuesta: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+              }
+            } 
+            // Si la solicitud fue DESINSTALAR (0x00)
+            else if (state.activeSubCmd === 0x00) {
+              if (respCode === 0x00) {
+                showModal('DESINSTALAR IMPRESORA', 'Éxito: Impresora desinstalada y puerto serie liberado.');
+                dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+              } else {
+                showModal('DESINSTALAR IMPRESORA', `Respuesta: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+              }
+            } 
+            // Respuestas genéricas
+            else {
+              showModal('IMPRESORA', `Respuesta de puerto serie: 0x${respCode.toString(16).padStart(2, '0').toUpperCase()}`);
+            }
+
+            state.activeCmd = null;
+            state.activeSubCmd = null;
+            break;
+          }
+
+          case 0x32:
+            showModal('MEMORIA BORRADA', 'El sector de memoria de datos ha sido borrado exitosamente.');
+            state.records = [];
+            renderTable();
+            state.activeCmd = null;
+            break;
+
+          case 0x33:
+            showModal('MEMORIA BORRADA', 'El sector de memoria de sistema ha sido borrado exitosamente.');
+            dom.dispSysMem.textContent = 'Memoria vacía.';
+            state.activeCmd = null;
+            break;
+
+          case 0x34:
+            {
+              const rec = parseRecord(payload, 1);
+              dom.dispInfo.innerHTML = `<strong>Último Despacho Guardado:</strong><br/>Fecha: ${rec.fecha} | Hora: ${rec.hora}<br/>Litros: ${rec.litros} L`;
+              showModal('ÚLTIMO REGISTRO', `Fecha: ${rec.fecha}<br/>Hora: ${rec.hora}<br/>Litros: ${rec.litros} L`);
+              state.activeCmd = null;
+            }
+            break;
+
+          case 0x35:
+            showModal('IMPRESIÓN', 'Comprobante de último despacho guardado enviado a impresora.');
+            state.activeCmd = null;
+            break;
+
+          case 0x36:
+            {
+              const rec = parseRecord(payload, 0);
+              dom.dispInfo.innerHTML = `<strong>Despacho Actual:</strong><br/>Fecha: ${rec.fecha} | Hora: ${rec.hora}<br/>Litros: ${rec.litros} L`;
+              showModal('DESPACHO ACTUAL', `Fecha: ${rec.fecha}<br/>Hora: ${rec.hora}<br/>Litros: ${rec.litros} L`);
+              state.activeCmd = null;
+            }
+            break;
+
+          case 0x37:
+            showModal('IMPRESIÓN', 'Comprobante de despacho actual enviado a impresora.');
+            state.activeCmd = null;
+            break;
+
+          case 0x38:
+            {
+              const d = parseDateTime(payload);
+              dom.dispCalendar.innerHTML = `Fecha: ${d.strFecha} | Hora: ${d.strHora}`;
+              dom.inputDatetime.value = d.isoString;
+              showModal('CALENDARIO LEÍDO', `Configuración actual del equipo:<br/><strong>${d.strFecha} ${d.strHora}</strong>`);
+              state.activeCmd = null;
+            }
+            break;
+
+          case 0x39:
+            showModal('CALENDARIO CONFIGURADO', 'El calendario se ha sincronizado correctamente en el equipo.');
+            state.activeCmd = null;
+            break;
+
+          case 0x3A:
+            {
+              let count = 0;
+              if (payload.length >= 4) {
+                count = (payload[0] << 24) | (payload[1] << 16) | (payload[2] << 8) | payload[3];
+              }
+              dom.dispInfo.innerHTML = `<strong>Total Despachos Guardados:</strong> ${count}`;
+              showModal('DESPACHOS GUARDADOS', `Cantidad total en memoria: <strong>${count}</strong> registros.`);
+              state.activeCmd = null;
+            }
+            break;
+
+          case 0x3C:
+            showModal('TICKET CONFIGURADO', 'Los datos del ticket (48 Bytes) han sido guardados en el microcontrolador.');
+            state.activeCmd = null;
+            break;
+        }
+      }
+
+      function concludeDownload() {
+        if (state.activeCmd !== 0x30) return;
+        state.activeCmd = null;
+        renderTable();
+        const elapsed = ((performance.now() - state.downloadStartTime) / 1000).toFixed(2);
+        const validBytes = state.records.length * 10;
+        showModal(
+          'DESCARGA FINALIZADA',
+          `Descarga completada con éxito.<br/>Tiempo transcurrido: <strong>${elapsed} s</strong><br/>Registros válidos: <strong>${state.records.length}</strong> (${validBytes} Bytes).`
+        );
+      }
+
+      // Procesar e interpretar Sector de Sistema (64 Bytes)
+      function processSysMemRead(buf) {
+        dom.dispSysMem.textContent = bytesToHex(buf);
+        // Byte 60 (offset 12 + 48): Estado de la impresora instalado (0x01 = Instalada, 0x00 = Desinstalada)
+        if (buf.length >= 61) {
+          const printerByte = buf[60];
+          if (printerByte === 0x01) {
+            dom.dispPrinter.innerHTML = '<span style="color:#2ECC71;">Instalada y operativa (EEPROM)</span>';
+          } else {
+            dom.dispPrinter.innerHTML = '<span style="color:#E5A93B;">Desinstalada (Puerto serie libre)</span>';
+          }
+        }
+        showModal('MEMORIA DE SISTEMA', 'Lectura de memoria de sector de sistema (64 Bytes) completada exitosamente.');
+      }
+
+      // Procesar 48 Bytes de Ticket en las 3 líneas de 16 Bytes
+      function finishTicketRead(raw48Bytes) {
+        const decoder = new TextDecoder('ascii');
+        const b1 = raw48Bytes.slice(0, 16);
+        const b2 = raw48Bytes.slice(16, 32);
+        const b3 = raw48Bytes.slice(32, 48);
+
+        const l1 = decoder.decode(b1).trim();
+        const l2 = decoder.decode(b2).trim();
+        const l3 = decoder.decode(b3).trim();
+
+        dom.inputTicketL1.value = l1;
+        dom.inputTicketL2.value = l2;
+        dom.inputTicketL3.value = l3;
+
+        dom.dispTicket.innerHTML = `${escapeHtml(l1)}<br/>${escapeHtml(l2)}<br/>${escapeHtml(l3)}`;
+        showModal('DATOS TICKET', `Lectura completada (48 Bytes):<br/><strong>Encabezado principal:</strong> ${escapeHtml(l1)}<br/><strong>Encabezado secundario:</strong> ${escapeHtml(l2)}<br/><strong>Producto:</strong> ${escapeHtml(l3)}`);
+      }
+
+      function escapeHtml(str) {
+        return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // ==========================================================================
+      // DECODIFICACIÓN (LITROS CON COMA DECIMAL)
+      // ==========================================================================
+      function parseRecord(raw10Bytes, id = 1) {
+        if (raw10Bytes.length < 10) {
+          return { id, fecha: '--/--/--', hora: '--:--:--', litros: '0,00' };
+        }
+        const dd = String(raw10Bytes[0]).padStart(2, '0');
+        const mm = String(raw10Bytes[1]).padStart(2, '0');
+        const yy = String(raw10Bytes[2]).padStart(2, '0');
+
+        const hh = String(raw10Bytes[3]).padStart(2, '0');
+        const min = String(raw10Bytes[4]).padStart(2, '0');
+        const ss = String(raw10Bytes[5]).padStart(2, '0');
+
+        const rawLitros = (raw10Bytes[6] << 24) | (raw10Bytes[7] << 16) | (raw10Bytes[8] << 8) | raw10Bytes[9];
+        const litros = (rawLitros / 100).toFixed(2).replace('.', ',');
+
+        return {
+          id,
+          fecha: `${dd}/${mm}/20${yy}`,
+          hora: `${hh}:${min}:${ss}`,
+          litros: litros
+        };
+      }
+
+      function parseDateTime(b6) {
+        if (b6.length < 6) return { strFecha: '--/--/--', strHora: '--:--:--', isoString: '' };
+        const dd = String(b6[0]).padStart(2, '0');
+        const mm = String(b6[1]).padStart(2, '0');
+        const yy = String(b6[2]).padStart(2, '0');
+        const hh = String(b6[3]).padStart(2, '0');
+        const mi = String(b6[4]).padStart(2, '0');
+        const ss = String(b6[5]).padStart(2, '0');
+
+        return {
+          strFecha: `${dd}/${mm}/20${yy}`,
+          strHora: `${hh}:${mi}:${ss}`,
+          isoString: `20${yy}-${mm}-${dd}T${hh}:${mi}:${ss}`
+        };
+      }
+
+      // ==========================================================================
+      // TABLA Y EXPORTACIÓN CSV COMPATIBLE CON IOS (BLUEFY) / ANDROID / PC
+      // ==========================================================================
+      function renderTable() {
+        if (state.records.length === 0) {
+          dom.tblBody.innerHTML = '<tr><td colspan="4" style="text-align:center; opacity:0.6;">Sin registros descargados</td></tr>';
+          dom.btnExportCsv.disabled = true;
+          return;
+        }
+
+        dom.btnExportCsv.disabled = false;
+        let html = '';
+        state.records.forEach(r => {
+          html += `<tr>
+            <td>${r.id}</td>
+            <td>${r.fecha}</td>
+            <td>${r.hora}</td>
+            <td>${r.litros} L</td>
+          </tr>`;
+        });
+        dom.tblBody.innerHTML = html;
+      }
+
+      dom.btnDownloadMem.addEventListener('click', () => {
+        sendPacket(0x30);
+      });
+
+      dom.btnExportCsv.addEventListener('click', async () => {
+        if (state.records.length === 0) return;
+
+        let csvContent = "ID,FECHA,HORA,LITROS\r\n";
+        state.records.forEach(r => {
+          csvContent += `${r.id},"${r.fecha}","${r.hora}","${r.litros}"\r\n`;
+        });
+
+        const dt = new Date();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const h = String(dt.getHours()).padStart(2, '0');
+        const mi = String(dt.getMinutes()).padStart(2, '0');
+        const s = String(dt.getSeconds()).padStart(2, '0');
+
+        const fileName = `FlowSync_data_${y}-${m}-${d}_${h}-${mi}-${s}.csv`;
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+        // 1. Web Share API para iOS (Bluefy)
+        if (navigator.share) {
+          try {
+            const file = new File([blob], fileName, { type: 'text/csv' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: fileName,
+                text: 'Reporte de caudalímetro FlowSync'
+              });
+              return;
+            }
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            console.warn('Fallo en navigator.share:', err);
+          }
+        }
+
+        // 2. Descarga clásica (Android y PC)
+        try {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.setAttribute('href', url);
+          link.setAttribute('download', fileName);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        } catch (e) {
+          console.warn('Fallo en link.click:', e);
+        }
+
+        // 3. Modal de respaldo con opción de copia para iOS
+        showModal(
+          'EXPORTACIÓN CSV',
+          `Archivo: <strong>${fileName}</strong><br/>
+           Registros: <strong>${state.records.length}</strong><br/><br/>
+           <span style="font-size:0.75rem; color:#CCC;">
+             En iOS, si no se abrió el menú de guardar en archivos, puedes copiar el contenido directamente:
+           </span>`,
+          [
+            {
+              text: 'COPIAR AL PORTAPAPELES',
+              className: 'btn btn-warning',
+              action: async () => {
+                try {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(csvContent);
+                    showModal('COPIADO', 'Datos CSV copiados al portapapeles.<br/>Puedes pegarlos en <strong>Excel</strong>, <strong>Numbers</strong> o un correo.');
+                  } else {
+                    throw new Error('Clipboard no disponible');
+                  }
+                } catch (e) {
+                  window.prompt('Copia manualmente los datos CSV:', csvContent);
+                }
+              }
+            },
+            {
+              text: 'ACEPTAR',
+              className: 'btn'
+            }
+          ]
+        );
+      });
+
+      // ==========================================================================
+      // TAB 3: TICKET
+      // ==========================================================================
+      dom.btnPrintLast.addEventListener('click', () => sendPacket(0x35));
+      dom.btnPrintCurr.addEventListener('click', () => sendPacket(0x37));
+
+      // ==========================================================================
+      // TAB 4: OPCIONES ESPECIALES
+      // ==========================================================================
+      // 1. Calendario
+      dom.btnReadRtc.addEventListener('click', () => sendPacket(0x38));
+
+      dom.btnWriteRtc.addEventListener('click', () => {
+        const val = dom.inputDatetime.value;
+        if (!val) {
+          showModal('ATENCIÓN', 'Seleccione una fecha y hora completa.');
+          return;
+        }
+        const dt = new Date(val);
+        const d = dt.getDate();
+        const m = dt.getMonth() + 1;
+        const y = dt.getFullYear() % 100;
+        const h = dt.getHours();
+        const mi = dt.getMinutes();
+        const s = dt.getSeconds() || 0;
+
+        sendPacket(0x39, [d, m, y, h, mi, s]);
+      });
+
+      // 2. Impresora Térmica (Comando 0x3D)
+      // Consulta de estado: envía 0x3D 0x03
+      dom.btnReadPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x03]);
+      });
+
+      // Instalar impresora: envía 0x3D 0x01
+      dom.btnInstallPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x01]);
+      });
+
+      // Desinstalar impresora: envía 0x3D 0x00
+      dom.btnUninstallPrinter.addEventListener('click', () => {
+        sendPacket(0x3D, [0x00]);
+      });
+
+      // 3. Ticket (3 bloques de 16 Bytes = 48 Bytes)
+      dom.btnReadTicket.addEventListener('click', () => sendPacket(0x3B));
+
+      dom.btnWriteTicket.addEventListener('click', () => {
+        const l1 = (dom.inputTicketL1.value || '').padEnd(16, ' ').slice(0, 16);
+        const l2 = (dom.inputTicketL2.value || '').padEnd(16, ' ').slice(0, 16);
+        const l3 = (dom.inputTicketL3.value || '').padEnd(16, ' ').slice(0, 16);
+
+        const totalStr = l1 + l2 + l3;
+        const bytes = new Uint8Array(48);
+        for (let i = 0; i < 48; i++) {
+          bytes[i] = totalStr.charCodeAt(i);
+        }
+
+        dom.dispTicket.innerHTML = `${escapeHtml(l1.trim())}<br/>${escapeHtml(l2.trim())}<br/>${escapeHtml(l3.trim())}`;
+        sendPacket(0x3C, Array.from(bytes)); // Envía 48 Bytes
+      });
+
+      // 4. Información
+      dom.btnReadLastDisp.addEventListener('click', () => sendPacket(0x34));
+      dom.btnReadCurrDisp.addEventListener('click', () => sendPacket(0x36));
+      dom.btnReadCountDisp.addEventListener('click', () => sendPacket(0x3A));
+
+      // 5. Base de Datos de Sistema (Abajo de todo)
+      dom.btnReadSysMem.addEventListener('click', () => sendPacket(0x31));
+
+      dom.btnEraseSysMem.addEventListener('click', () => {
+        showModal(
+          '1ra CONFIRMACIÓN',
+          '¿Está seguro de que desea borrar la memoria de sector de sistema?',
+          [
+            { text: 'CANCELAR', className: 'btn btn-secondary' },
+            {
+              text: 'CONTINUAR',
+              className: 'btn btn-warning',
+              action: () => {
+                setTimeout(() => {
+                  showModal(
+                    'PELIGRO: 2da CONFIRMACIÓN',
+                    'Esta acción es irreversible y eliminará todos los parámetros.<br/>¿Desea proceder con el borrado?',
+                    [
+                      { text: 'CANCELAR', className: 'btn btn-secondary' },
+                      {
+                        text: 'BORRAR DEFINITIVAMENTE',
+                        className: 'btn btn-danger',
+                        action: () => sendPacket(0x33)
+                      }
+                    ]
+                  );
+                }, 200);
+              }
+            }
+          ]
+        );
+      });
+
+      dom.btnEraseDataMem.addEventListener('click', () => {
+        showModal(
+          '1ra CONFIRMACIÓN',
+          '¿Desea borrar toda la memoria de despachos guardados?',
+          [
+            { text: 'CANCELAR', className: 'btn btn-secondary' },
+            {
+              text: 'CONTINUAR',
+              className: 'btn btn-warning',
+              action: () => {
+                setTimeout(() => {
+                  showModal(
+                    'PELIGRO: 2da CONFIRMACIÓN',
+                    'Esta acción es irreversible y eliminará todos los registros.<br/>¿Confirmar borrado total?',
+                    [
+                      { text: 'CANCELAR', className: 'btn btn-secondary' },
+                      {
+                        text: 'BORRAR TODO',
+                        className: 'btn btn-danger',
+                        action: () => sendPacket(0x32)
+                      }
+                    ]
+                  );
+                }, 200);
+              }
+            }
+          ]
+        );
+      });
+
+      // ==========================================================================
+      // SIMULADOR INTEGRADO
+      // ==========================================================================
+      function simulateMicroResponse(cmd, data) {
+        setTimeout(() => {
+          switch (cmd) {
+            // Comando 0x3D: Gestión de Impresora
+            case 0x3D: {
+              const req = (data && data.length > 0) ? data[0] : 0x03;
+              if (req === 0x01) {
+                state.simulatedPrinterInstalled = true;
+                handleIncomingChunk(new Uint8Array([0x3D, 0x01]));
+              } else if (req === 0x00) {
+                state.simulatedPrinterInstalled = false;
+                handleIncomingChunk(new Uint8Array([0x3D, 0x00]));
+              } else if (req === 0x03) {
+                // Consulta de Estado: responde según el estado actual simulado
+                const status = (state.simulatedPrinterInstalled !== false) ? 0x01 : 0x00;
+                handleIncomingChunk(new Uint8Array([0x3D, status]));
+              }
+              break;
+            }
+
+            case 0x30: { 
+              const validCount = 4;
+              const fullBuffer = new Uint8Array(1 + (validCount * 10) + 10);
+              fullBuffer[0] = 0x30;
+              for (let i = 0; i < validCount; i++) {
+                const offset = 1 + (i * 10);
+                fullBuffer[offset]     = 28;      // Día
+                fullBuffer[offset + 1] = 9;       // Mes
+                fullBuffer[offset + 2] = 26;      // Año 2026
+                fullBuffer[offset + 3] = 14 + i;  // Hora
+                fullBuffer[offset + 4] = 20;      // Minutos
+                fullBuffer[offset + 5] = 10 + i;  // Segundos
+                const vol = 125050 + (i * 3420);  // 1250,50 L, etc.
+                fullBuffer[offset + 6] = (vol >> 24) & 0xFF;
+                fullBuffer[offset + 7] = (vol >> 16) & 0xFF;
+                fullBuffer[offset + 8] = (vol >> 8) & 0xFF;
+                fullBuffer[offset + 9] = vol & 0xFF;
+              }
+              // Bloque 5: Vacío (0xFF) para corte automático
+              const emptyOffset = 1 + (validCount * 10);
+              for (let j = 0; j < 10; j++) {
+                fullBuffer[emptyOffset + j] = 0xFF;
+              }
+
+              const CHUNK = 20;
+              for (let i = 0; i < fullBuffer.length; i += CHUNK) {
+                const slice = fullBuffer.slice(i, i + CHUNK);
+                setTimeout(() => handleIncomingChunk(slice), (i / CHUNK) * 35);
+              }
+              break;
+            }
+
+            case 0x31: { 
+              // Nueva Estructura Página 0 EEPROM (64 Bytes):
+              // Magic(4B) + WriteAddr(4B) + Dispatches(4B) + TicketData(48B) + PrinterInstalled(1B) + Reserved(3B)
+              const full = new Uint8Array(65);
+              full[0] = 0x31;
+              full[1] = 0x5A; full[2] = 0xA5; full[3] = 0x5A; full[4] = 0xA5; // Magic
+              full[5] = 0x00; full[6] = 0x00; full[7] = 0x10; full[8] = 0x00; // WriteAddr
+              full[9] = 0x00; full[10] = 0x00; full[11] = 0x01; full[12] = 0x4A; // Dispatches (330)
+              
+              const enc = new TextEncoder();
+              const ticketText = "ESTACION CENTRAL" + "SURTIDOR 04     " + "DIESEL PREMIUM  "; // 48B
+              const ticketBytes = enc.encode(ticketText);
+              full.set(ticketBytes, 13);
+
+              full[61] = state.simulatedPrinterInstalled ? 0x01 : 0x00; // PrinterInstalled
+              full[62] = 0x00; full[63] = 0x00; full[64] = 0x00; // Reserved
+
+              const CHUNK = 20;
+              for (let i = 0; i < full.length; i += CHUNK) {
+                const slice = full.slice(i, i + CHUNK);
+                setTimeout(() => handleIncomingChunk(slice), (i / CHUNK) * 30);
+              }
+              break;
+            }
+
+            case 0x32:
+              handleIncomingChunk(new Uint8Array([0x32]));
+              break;
+
+            case 0x33:
+              handleIncomingChunk(new Uint8Array([0x33]));
+              break;
+
+            case 0x34:
+            case 0x36: {
+              const res = new Uint8Array(11);
+              res[0] = cmd;
+              res[1] = 28; res[2] = 9; res[3] = 26;
+              res[4] = 16; res[5] = 40; res[6] = 25;
+              const litros = cmd === 0x34 ? 745020 : 18550;
+              res[7] = (litros >> 24) & 0xFF;
+              res[8] = (litros >> 16) & 0xFF;
+              res[9] = (litros >> 8) & 0xFF;
+              res[10] = litros & 0xFF;
+              handleIncomingChunk(res);
+              break;
+            }
+
+            case 0x35:
+            case 0x37:
+              handleIncomingChunk(new Uint8Array([cmd]));
+              break;
+
+            case 0x38:
+              handleIncomingChunk(new Uint8Array([0x38, 28, 9, 26, 17, 30, 45]));
+              break;
+
+            case 0x39:
+              handleIncomingChunk(new Uint8Array([0x39, ...data]));
+              break;
+
+            case 0x3A:
+              handleIncomingChunk(new Uint8Array([0x3A, 0x00, 0x00, 0x01, 0x5E]));
+              break;
+
+            case 0x3B: {
+              // 48 Bytes de Ticket: 16B (L1) + 16B (L2) + 16B (L3)
+              const l1 = "ESTACION CENTRAL"; // 16 bytes
+              const l2 = "SURTIDOR 04     "; // 16 bytes
+              const l3 = "DIESEL PREMIUM  "; // 16 bytes
+              const encoder = new TextEncoder();
+              const fullBytes = new Uint8Array([0x3B, ...encoder.encode(l1 + l2 + l3)]);
+              
+              const CHUNK = 20;
+              for (let i = 0; i < fullBytes.length; i += CHUNK) {
+                const slice = fullBytes.slice(i, i + CHUNK);
+                setTimeout(() => handleIncomingChunk(slice), (i / CHUNK) * 30);
+              }
+              break;
+            }
+
+            case 0x3C:
+              handleIncomingChunk(new Uint8Array([0x3C, ...data]));
+              break;
+          }
+        }, 200);
+      }
+
+    })();
+  </script>
+</body>
+</html>
